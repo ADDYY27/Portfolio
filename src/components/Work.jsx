@@ -4,6 +4,8 @@ import ProjectCard from "./ProjectCard";
 import ProjectModal from "./ProjectModal";
 import { PROJECTS } from "../data/content";
 
+const FILTERS = ["All", "DevOps", "Full-stack"];
+
 function parseProjectMeta(project) {
   const rawCategory =
     typeof project.category === "string" ? project.category.trim() : "";
@@ -39,7 +41,21 @@ function parseProjectMeta(project) {
 }
 
 export default function Work() {
+  const [activeFilter, setActiveFilter] = useState("All");
   const [activeDetail, setActiveDetail] = useState(null);
+
+  const projectsWithMeta = PROJECTS.map((project) => ({
+    project,
+    ...parseProjectMeta(project),
+  }));
+
+  const filteredProjects =
+    activeFilter === "All"
+      ? projectsWithMeta
+      : projectsWithMeta.filter(
+          ({ category }) =>
+            category.toLowerCase() === activeFilter.toLowerCase()
+        );
 
   return (
     <section id="work" className="px-8 py-24">
@@ -71,19 +87,46 @@ export default function Work() {
           Selected Projects
         </h2>
 
-        <p
-          style={{ fontFamily: "'DM Sans', sans-serif" }}
-          className="text-sm text-[#8a8070] font-light mt-2"
-        >
-          A selection of projects I'd like you to see first.
-        </p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-2">
+          <p
+            style={{ fontFamily: "'DM Sans', sans-serif" }}
+            className="text-sm text-[#8a8070] font-light"
+          >
+            A selection of projects I'd like you to see first.
+          </p>
+
+          <div
+            role="group"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {FILTERS.map((filter) => {
+              const isActive = activeFilter === filter;
+              return (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setActiveFilter(filter)}
+                  aria-pressed={isActive}
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                  className={`text-xs px-4 py-1.5 rounded-full border transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c8b99a] ${
+                    isActive
+                      ? "bg-[#c8b99a] text-[#0f0e0b] border-[#c8b99a]"
+                      : "bg-transparent text-[#8a8070] border-[#3a3528] hover:border-[#c8b99a] hover:text-[#f5f0e8]"
+                  }`}
+                >
+                  {filter}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </FadeIn>
 
       {/* 2-column desktop grid (2/3 width left-aligned); 1-column full width on mobile/tablet */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 lg:w-2/3 gap-6 items-stretch">
-        {PROJECTS.map((project, i) => {
-          const { category, year } = parseProjectMeta(project);
-          return (
+      {filteredProjects.length > 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:w-2/3 gap-6 items-stretch">
+          {filteredProjects.map(({ project, category, year }, i) => (
             <ProjectCard
               key={project.title}
               project={project}
@@ -92,9 +135,16 @@ export default function Work() {
               index={i}
               onOpenDetail={(key) => setActiveDetail(key)}
             />
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <p
+          style={{ fontFamily: "'DM Sans', sans-serif" }}
+          className="lg:w-2/3 text-sm text-[#8a8070]"
+        >
+          No projects found in this category.
+        </p>
+      )}
 
       {/* Modal — renders when a detailKey is active */}
       {activeDetail && (
