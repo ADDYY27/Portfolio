@@ -146,7 +146,7 @@ export default function ProjectCard({
   return (
     <article
       ref={ref}
-      className="h-full flex flex-col rounded-2xl overflow-hidden border border-[#2a2820] hover:border-[#3a3528] bg-[#141310]"
+      className="h-full min-w-0 flex flex-col rounded-2xl overflow-hidden border border-[#2a2820] hover:border-[#3a3528] bg-[#141310]"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0)" : "translateY(36px)",
@@ -176,7 +176,7 @@ export default function ProjectCard({
       )}
 
       {/* ── Card body ── */}
-      <div className="p-6 flex-1 flex flex-col">
+      <div className="p-6 flex-1 min-w-0 flex flex-col">
         {/* 2. Project category and year */}
         {metaLabel && (
           <p

@@ -5,6 +5,7 @@ import ProjectModal from "./ProjectModal";
 import { PROJECTS } from "../data/content";
 
 const FILTERS = ["All", "DevOps", "Full-stack"];
+const DEFAULT_VISIBLE_COUNT = 4;
 
 function parseProjectMeta(project) {
   const rawCategory =
@@ -42,6 +43,7 @@ function parseProjectMeta(project) {
 
 export default function Work() {
   const [activeFilter, setActiveFilter] = useState("All");
+  const [isExpanded, setIsExpanded] = useState(false);
   const [activeDetail, setActiveDetail] = useState(null);
 
   const projectsWithMeta = PROJECTS.map((project) => ({
@@ -56,6 +58,17 @@ export default function Work() {
           ({ category }) =>
             category.toLowerCase() === activeFilter.toLowerCase()
         );
+
+  const hasMoreProjects = filteredProjects.length > DEFAULT_VISIBLE_COUNT;
+  const visibleProjects =
+    isExpanded || !hasMoreProjects
+      ? filteredProjects
+      : filteredProjects.slice(0, DEFAULT_VISIBLE_COUNT);
+
+  const handleFilterChange = (filter) => {
+    setActiveFilter(filter);
+    setIsExpanded(false);
+  };
 
   return (
     <section id="work" className="px-8 py-24">
@@ -98,7 +111,7 @@ export default function Work() {
           <div
             role="group"
             aria-label="Filter projects by category"
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-2 md:flex-shrink-0"
           >
             {FILTERS.map((filter) => {
               const isActive = activeFilter === filter;
@@ -106,7 +119,7 @@ export default function Work() {
                 <button
                   key={filter}
                   type="button"
-                  onClick={() => setActiveFilter(filter)}
+                  onClick={() => handleFilterChange(filter)}
                   aria-pressed={isActive}
                   style={{ fontFamily: "'DM Sans', sans-serif" }}
                   className={`text-xs px-4 py-1.5 rounded-full border transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c8b99a] ${
@@ -124,19 +137,39 @@ export default function Work() {
       </FadeIn>
 
       {/* 2-column desktop grid (2/3 width left-aligned); 1-column full width on mobile/tablet */}
-      {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 lg:w-2/3 gap-6 items-stretch">
-          {filteredProjects.map(({ project, category, year }, i) => (
-            <ProjectCard
-              key={project.title}
-              project={project}
-              category={category}
-              year={year}
-              index={i}
-              onOpenDetail={(key) => setActiveDetail(key)}
-            />
-          ))}
-        </div>
+      {visibleProjects.length > 0 ? (
+        <>
+          <div
+            id="projects-grid"
+            className="grid grid-cols-1 lg:grid-cols-2 lg:w-2/3 gap-6 items-stretch"
+          >
+            {visibleProjects.map(({ project, category, year }, i) => (
+              <ProjectCard
+                key={project.title}
+                project={project}
+                category={category}
+                year={year}
+                index={i}
+                onOpenDetail={(key) => setActiveDetail(key)}
+              />
+            ))}
+          </div>
+
+          {hasMoreProjects && (
+            <div className="lg:w-2/3 flex justify-center mt-10">
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                aria-expanded={isExpanded}
+                aria-controls="projects-grid"
+                style={{ fontFamily: "'DM Sans', sans-serif" }}
+                className="text-[11px] uppercase tracking-[0.15em] text-[#c8c0b0] hover:text-[#c8b99a] border border-[#3a3528] hover:border-[#c8b99a] px-7 py-3 rounded-full bg-transparent transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c8b99a]"
+              >
+                {isExpanded ? "SHOW LESS" : "VIEW MORE ↓"}
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <p
           style={{ fontFamily: "'DM Sans', sans-serif" }}
